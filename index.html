@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="description" content="FuelGestor — Gestão de gastos com combustível">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FuelGestor — Gestão de Combustível</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- Banner PWA: instalar app -->
+  <div id="bannerInstalar" class="banner-instalar hidden">
+    <span>📲 Instale o FuelGestor no seu celular!</span>
+    <button id="btnInstalarApp" class="btn-sm">Instalar</button>
+  </div>
+
+  <div id="app">
+
+    <!-- ═══ TELA 1: LOGIN ═══ -->
+    <section data-tela="tela-login" class="tela tela-centro">
+      <div class="card-principal">
+        <div class="logo-app">⛽</div>
+        <h1>FuelGestor</h1>
+        <p class="subtitulo">Gestão de gastos com combustível</p>
+
+        <form id="formLogin" class="form-app">
+          <div class="campo">
+            <label for="loginNome">Seu nome</label>
+            <input type="text" id="loginNome" placeholder="Como podemos te chamar?" required>
+          </div>
+          <div class="campo">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+          </div>
+          <div class="campo">
+            <label for="loginSenha">Senha</label>
+            <input type="password" id="loginSenha" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </div>
+          <div class="campo-row">
+            <div class="campo">
+              <label for="selectEstado">Estado</label>
+              <select id="selectEstado" required></select>
+            </div>
+            <div class="campo">
+              <label for="selectCidade">Cidade</label>
+              <select id="selectCidade" required></select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primario">Entrar</button>
+          <p id="msgLogin" class="mensagem" hidden></p>
+        </form>
+
+        <form id="formCadastro" class="form-app hidden">
+          <div class="campo">
+            <label for="cadNome">Seu nome</label>
+            <input type="text" id="cadNome" placeholder="Seu nome" required>
+          </div>
+          <div class="campo">
+            <label for="cadEmail">E-mail</label>
+            <input type="email" id="cadEmail" placeholder="seu@email.com" required>
+          </div>
+          <div class="campo">
+            <label for="cadSenha">Senha</label>
+            <input type="password" id="cadSenha" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </div>
+          <div class="campo-row">
+            <div class="campo">
+              <label for="cadEstado">Estado</label>
+              <select id="cadEstado" required>
+                <option value="">Estado</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="cadCidade">Cidade</label>
+              <select id="cadCidade" required>
+                <option value="">Cidade</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primario">Criar conta</button>
+          <button type="button" id="btnVoltarLogin" class="btn-secundario">Voltar ao login</button>
+          <p id="msgCadastro" class="mensagem" hidden></p>
+        </form>
+
+        <button type="button" id="btnMostrarCadastro" class="btn-link">Criar nova conta</button>
+      </div>
+    </section>
+
+    <!-- ═══ TELA 2: SELEÇÃO DE CARRO ═══ -->
+    <section data-tela="tela-carro" class="tela tela-centro">
+      <div class="card-principal">
+        <div class="passo-badge">Passo 2 de 3</div>
+        <h2>🚗 Seu carro</h2>
+        <p class="subtitulo">Selecione marca, modelo e ano</p>
+
+        <form id="formCarro" class="form-app">
+          <div class="campo">
+            <label for="selectMarca">Marca</label>
+            <select id="selectMarca" required></select>
+          </div>
+          <div class="campo">
+            <label for="selectModelo">Modelo</label>
+            <select id="selectModelo" required></select>
+          </div>
+          <div class="campo">
+            <label for="selectAno">Ano</label>
+            <select id="selectAno" required></select>
+          </div>
+
+          <div id="infoTanque" class="info-box hidden">
+            <span>🛢️ Capacidade do tanque:</span>
+            <strong id="capacidadeTanque">—</strong>
+            <span>litros</span>
+          </div>
+
+          <button type="submit" class="btn-primario">Continuar</button>
+          <p id="msgCarro" class="mensagem" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ═══ TELA 3: QUILOMETRAGEM ═══ -->
+    <section data-tela="tela-km" class="tela tela-centro">
+      <div class="card-principal">
+        <div class="passo-badge">Passo 3 de 3</div>
+        <h2>📍 Quilometragem</h2>
+        <p class="subtitulo">Informe a KM atual do hodômetro</p>
+
+        <div id="resumoCarroKm" class="resumo-carro"></div>
+
+        <form id="formKm" class="form-app">
+          <div class="campo">
+            <label for="inputKm">Quilometragem atual (km)</label>
+            <input type="number" id="inputKm" placeholder="Ex: 45000" required min="0">
+          </div>
+          <button type="submit" class="btn-primario">Salvar e começar</button>
+          <p id="msgKm" class="mensagem" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ═══ HOME ═══ -->
+    <section data-tela="home" class="tela">
+      <header class="header-app">
+        <div>
+          <h2>FuelGestor</h2>
+          <p id="homeCarroNome" class="header-sub">—</p>
+        </div>
+        <div class="header-km">
+          <span id="homeKmAtual">0 km</span>
+          <small>🛢️ <span id="homeTanque">—</span></small>
+        </div>
+      </header>
+
+      <!-- Espaço para banners de postos (futuro) -->
+      <div class="banner-ads">
+        <div class="banner-slot">
+          <span>📢 Espaço para propaganda de postos</span>
+        </div>
+      </div>
+
+      <div class="secao">
+        <h3>📊 Gastos médios</h3>
+        <div class="stats-grid">
+          <div class="stat-card" id="statDia"></div>
+          <div class="stat-card" id="statSemana"></div>
+          <div class="stat-card" id="statMes"></div>
+        </div>
+      </div>
+
+      <div class="secao">
+        <h3>⚡ Ações rápidas</h3>
+        <div class="acoes-grid">
+          <button id="btnIrAbastecer" class="acao-btn acao-principal">
+            <span>⛽</span> Abastecer agora
+          </button>
+          <button id="btnLerHodometro" class="acao-btn">
+            <span>📷</span> Ler hodômetro (IA)
+          </button>
+          <button id="btnLocalizar" class="acao-btn">
+            <span>📍</span> Minha localização
+          </button>
+          <button id="btnPostosMaps" class="acao-btn">
+            <span>🗺️</span> Postos no Maps
+          </button>
+          <button id="btnPostosWaze" class="acao-btn">
+            <span>🚗</span> Postos no Waze
+          </button>
+        </div>
+        <p id="infoGps" class="info-gps hidden"></p>
+      </div>
+
+      <!-- Segundo banner -->
+      <div class="banner-ads">
+        <div class="banner-slot banner-slot-alt">
+          <span>🏪 Anuncie seu posto aqui</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TELA 5: ABASTECIMENTO ═══ -->
+    <section data-tela="abastecer" class="tela">
+      <header class="header-app">
+        <h2>⛽ Abastecer</h2>
+        <p class="header-sub">Registre o abastecimento atual</p>
+      </header>
+
+      <form id="formAbastecimento" class="form-app form-padded">
+        <div class="campo">
+          <label for="selectCombustivel">Combustível</label>
+          <select id="selectCombustivel" required></select>
+        </div>
+        <div class="campo">
+          <label for="abastKm">Quilometragem (km)</label>
+          <input type="number" id="abastKm" placeholder="KM do hodômetro" required min="0">
+        </div>
+        <div class="campo-row">
+          <div class="campo">
+            <label for="abastLitros">Litros</label>
+            <input type="number" id="abastLitros" placeholder="Ex: 40" required min="0.1" step="0.01">
+          </div>
+          <div class="campo">
+            <label for="abastValor">Valor total (R$)</label>
+            <input type="number" id="abastValor" placeholder="Ex: 220" required min="0.01" step="0.01">
+          </div>
+        </div>
+        <button type="submit" class="btn-primario">Registrar abastecimento</button>
+        <p id="msgAbast" class="mensagem" hidden></p>
+      </form>
+
+      <div id="resultadoAbastecimento" class="resultado-box hidden"></div>
+    </section>
+
+    <!-- ═══ TELA 4: HISTÓRICO ═══ -->
+    <section data-tela="historico" class="tela">
+      <header class="header-app">
+        <h2>📋 Histórico</h2>
+        <p class="header-sub">Todos os abastecimentos</p>
+      </header>
+      <div id="listaHistorico" class="lista-cards"></div>
+    </section>
+
+    <!-- ═══ MANUTENÇÃO ═══ -->
+    <section data-tela="manutencao" class="tela">
+      <header class="header-app">
+        <h2>🔧 Manutenção</h2>
+        <p class="header-sub">Controle do seu carro</p>
+      </header>
+
+      <form id="formManutencao" class="form-app form-padded">
+        <div class="campo">
+          <label for="selectManutencao">Tipo</label>
+          <select id="selectManutencao" required></select>
+        </div>
+        <div class="campo-row">
+          <div class="campo">
+            <label for="manutData">Data</label>
+            <input type="date" id="manutData" required>
+          </div>
+          <div class="campo">
+            <label for="manutKm">KM (opcional)</label>
+            <input type="number" id="manutKm" placeholder="KM" min="0">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="manutObs">Observação</label>
+          <textarea id="manutObs" rows="2" placeholder="Detalhes da manutenção..."></textarea>
+        </div>
+        <button type="submit" class="btn-primario">Registrar manutenção</button>
+        <p id="msgManut" class="mensagem" hidden></p>
+      </form>
+
+      <div class="secao">
+        <h3>Registros</h3>
+        <div id="listaManutencoes" class="lista-cards"></div>
+      </div>
+    </section>
+
+    <!-- ═══ PERFIL ═══ -->
+    <section data-tela="perfil" class="tela">
+      <header class="header-app">
+        <h2>👤 Perfil</h2>
+      </header>
+      <div class="perfil-card">
+        <div class="perfil-avatar">👤</div>
+        <h3 id="perfilNome">—</h3>
+        <p id="perfilEmail">—</p>
+        <p id="perfilRegiao">—</p>
+        <p class="perfil-modo">Armazenamento: <span id="perfilModo">—</span></p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Navegação inferior -->
+  <nav id="navBottom" class="nav-bottom hidden">
+    <button data-nav="home" class="nav-item ativo">
+      <span>🏠</span><small>Início</small>
+    </button>
+    <button data-nav="abastecer" class="nav-item">
+      <span>⛽</span><small>Abastecer</small>
+    </button>
+    <button data-nav="historico" class="nav-item">
+      <span>📋</span><small>Histórico</small>
+    </button>
+    <button data-nav="manutencao" class="nav-item">
+      <span>🔧</span><small>Manutenção</small>
+    </button>
+    <button data-nav="perfil" class="nav-item">
+      <span>👤</span><small>Perfil</small>
+    </button>
+  </nav>
+
+  <!-- Modal câmera IA -->
+  <div id="modalCamera" class="modal hidden">
+    <div class="modal-conteudo">
+      <h3>📷 Leitura do hodômetro</h3>
+      <p class="subtitulo">Aponte a câmera para o painel do carro</p>
+      <video id="videoCamera" autoplay playsinline></video>
+      <canvas id="canvasCamera" class="hidden"></canvas>
+      <div id="resultadoIA" class="resultado-box hidden">
+        <p>KM detectada: <strong id="kmDetectado">—</strong></p>
+        <button id="btnUsarKmDetectado" class="btn-primario">Usar esta KM</button>
+      </div>
+      <div class="modal-botoes">
+        <button id="btnCapturarKm" class="btn-primario">Capturar</button>
+        <button id="btnFecharCamera" class="btn-secundario">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts (ordem importa!) -->
+  <script src="js/config.js"></script>
+  <script src="js/data/carros.js"></script>
+  <script src="js/data/combustiveis.js"></script>
+  <script src="js/calculos.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Popular selects do cadastro (mesmos estados)
+    document.addEventListener("DOMContentLoaded", () => {
+      const cadEstado = document.getElementById("cadEstado");
+      const cadCidade = document.getElementById("cadCidade");
+      Object.keys(window.ESTADOS_BR).sort().forEach((uf) => {
+        cadEstado.innerHTML += `<option value="${uf}">${uf}</option>`;
+      });
+      cadEstado.addEventListener("change", () => {
+        cadCidade.innerHTML = '<option value="">Cidade</option>';
+        (window.ESTADOS_BR[cadEstado.value] || []).forEach((c) => {
+          cadCidade.innerHTML += `<option value="${c}">${c}</option>`;
+        });
+      });
+      document.getElementById("manutData").valueAsDate = new Date();
+    });
+  </script>
+</body>
+</html>
